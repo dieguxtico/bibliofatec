@@ -12,6 +12,11 @@ jobs:
     name: Build, testes, cobertura e analise estatica
     runs-on: ubuntu-latest
 
+    # O contexto `secrets` nao esta disponivel em `if:`; expor no env do job
+    # permite testar a presenca do token sem quebrar o workflow.
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+
     steps:
       - name: Checkout do codigo (historico completo para o Sonar)
         uses: actions/checkout@v4
@@ -31,9 +36,7 @@ jobs:
       # So roda se o token estiver configurado em Settings > Secrets and variables > Actions.
       # Secrets: SONAR_TOKEN. Variables: SONAR_ORG e SONAR_PROJECT_KEY.
       - name: Analise estatica (SonarCloud)
-        if: ${{ secrets.SONAR_TOKEN != '' }}
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        if: ${{ env.SONAR_TOKEN != '' }}
         run: >
           mvn -B -ntp sonar:sonar
           -Dsonar.organization=${{ vars.SONAR_ORG }}
